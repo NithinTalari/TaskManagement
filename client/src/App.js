@@ -1,6 +1,6 @@
 
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 // import { HashRouter as BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import studentRoutes from "./student/studentRoutes";
 import adminRoutes from "./admin/adminRoutes";
@@ -12,12 +12,16 @@ import Footer from "./components/Footer";
 
 import ChatWidget from "./chatbot-integration/ChatWidget";
 
-function App() {
+const hiddenChatRoutes = ["/login", "/signup", "/forgot-password"];
+
+function AppContent() {
+    const location = useLocation();
     const token = localStorage.getItem("token");
     const role = localStorage.getItem("role");
+    const shouldShowChatWidget = !hiddenChatRoutes.includes(location.pathname);
 
     return (
-        <BrowserRouter>
+        <>
             <Routes>
                 {/* ================= AUTH ================= */}
                 <Route path="/login" element={<Login />} />
@@ -51,11 +55,19 @@ function App() {
                 ))}
 
                 {/* ================= DEFAULT ================= */}
-                <Route path="/" element={<Navigate to="/login"  replace/>} />
-                <Route path="*" element={<Navigate to="/login" replace/>} />
+                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
             <Footer />
-            <ChatWidget />
+            {shouldShowChatWidget && <ChatWidget />}
+        </>
+    );
+}
+
+function App() {
+    return (
+        <BrowserRouter>
+            <AppContent />
         </BrowserRouter>
     );
 }
